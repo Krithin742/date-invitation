@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>One Little Question 💕</title>
+
+    <!-- EmailJS Browser SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ffd6e7, #ffeaf2, #fbd3e4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #4a2634;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 650px;
+            position: relative;
+            z-index: 10;
+            padding: 20px 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 30px;
+            padding: 40px 25px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(180, 60, 100, 0.20);
+            animation: appear 0.7s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .emoji {
+            font-size: 65px;
+            margin-bottom: 15px;
+            animation: heartbeat 1.4s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.12);
+            }
+        }
+
+        h1 {
+            color: #d6336c;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 17px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .question {
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1.4;
+            margin: 25px 0 30px;
+        }
+
+        /* =========================
+           YES / NO BUTTONS
+        ========================= */
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 70px;
+            position: relative;
+        }
+
+        button {
+            border: none;
+            border-radius: 50px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .yes-btn {
+            background: #ff4f87;
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 79, 135, 0.3);
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.08);
+            background: #e83d73;
+        }
+
+        .no-btn {
+            background: #eeeeee;
+            color: #555;
+            position: relative;
+            z-index: 20;
+        }
+
+        /* =========================
+           PLANNING PAGE
+        ========================= */
+
+        .section {
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .section-title {
+            color: #d6336c;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ffd0df;
+            border-radius: 15px;
+            outline: none;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+        }
+
+        input[type="date"]:focus {
+            border-color: #ff4f87;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px;
+            border-radius: 18px;
+            border: 2px solid #ffd2e1;
+            background: #fff0f5;
+            color: #6b3047;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+        }
+
+        .option.selected {
+            background: #ff4f87;
+            color: white;
+            border-color: #ff4f87;
+            transform: scale(1.03);
+        }
+
+        .send-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 17px;
+            background: #d6336c;
+            color: white;
+            font-size: 17px;
+        }
+
+        .send-btn:hover {
+            background: #b92557;
+            transform: translateY(-2px);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* =========================
+           MESSAGES
+        ========================= */
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .success {
+            background: #e8fff0;
+            color: #16803c;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+        }
+
+        /* =========================
+           FINAL PAGE
+        ========================= */
+
+        .final-heart {
+            font-size: 90px;
+            animation: heartbeat 1.2s infinite;
+            margin-bottom: 15px;
+        }
+
+        .summary {
+            background: #fff0f5;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            line-height: 2;
+        }
+
+        .summary div {
+            margin-bottom: 4px;
+        }
+
+        .love-message {
+            color: #d6336c;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* =========================
+           FLOATING HEARTS
+        ========================= */
+
+        .heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatHeart linear forwards;
+        }
+
+        @keyframes floatHeart {
+            from {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.7;
+            }
+
+            to {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .card {
+                padding: 30px 18px;
+                border-radius: 25px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .question {
+                font-size: 21px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                gap: 12px;
+            }
+
+            button {
+                padding: 13px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- =====================================
+         PAGE 1
+    ====================================== -->
+
+    <div class="card" id="questionPage">
+
+        <div class="emoji">💌</div>
+
+        <h1>A Little Question...</h1>
+
+        <p>
+            I've been meaning to ask you something.
+            It's a little important...
+            and maybe a little cute. 🥰
+        </p>
+
+        <div class="question">
+            Would you like to go on a date with me? 💕
+        </div>
+
+        <div class="buttons">
+
+            <button
+                type="button"
+                class="yes-btn"
+                onclick="sayYes()">
+                Yes 💖
+            </button>
+
+            <button
+                type="button"
+                class="no-btn"
+                id="noButton">
+                No 🙈
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PAGE 2
+    ====================================== -->
+
+    <div class="card hidden" id="planningPage">
+
+        <div class="emoji">🥰</div>
+
+        <h1>Yay! It's a Date! 💕</h1>
+
+        <p>
+            Now let's plan our little adventure together.
+        </p>
+
+
+        <!-- DATE -->
+
+        <div class="section">
+
+            <div class="section-title">
+                📅 Pick a date
+            </div>
+
+            <input
+                type="date"
+                id="date">
+
+        </div>
+
+
+        <!-- PLACE -->
+
+        <div class="section">
+
+            <div class="section-title">
+                📍 Where should we go?
+            </div>
+
+            <div class="options">
+
+                <div
+                    class="option"
+                    data-type="place"
+                    data-value="Cute Cafe">
+                    ☕ Cute Cafe
+                </div>
+
+                <div
+                    class="option"
+                    data-type="place"
+                    data-value="Restaurant">
+                    🍽️ Restaurant
+                </div>
+
+                <div
+                    class="option"
+                    data-type="place"
+                    data-value="Park">
+                    🌳 Park
+                </div>
+
+                <div
+                    class="option"
+                    data-type="place"
+                    data-value="Movie">
+                    🎬 Movie
+                </div>
+
+                <div
+                    class="option"
+                    data-type="place"
+                    data-value="Surprise Me">
+                    ✨ Surprise Me
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOD -->
+
+        <div class="section">
+
+            <div class="section-title">
+                🍕 What should we eat?
+            </div>
+
+            <div class="options">
+
+                <div
+                    class="option"
+                    data-type="food"
+                    data-value="Pizza">
+                    🍕 Pizza
+                </div>
+
+                <div
+                    class="option"
+                    data-type="food"
+                    data-value="Burger">
+                    🍔 Burger
+                </div>
+
+                <div
+                    class="option"
+                    data-type="food"
+                    data-value="Biryani">
+                    🍛 Biryani
+                </div>
+
+                <div
+                    class="option"
+                    data-type="food"
+                    data-value="Dessert">
+                    🍰 Dessert
+                </div>
+
+                <div
+                    class="option"
+                    data-type="food"
+                    data-value="Anything You Like">
+                    ❤️ Anything You Like
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="section">
+
+            <div class="section-title">
+                🕐 What time works for you?
+            </div>
+
+            <div class="options">
+
+                <div
+                    class="option"
+                    data-type="time"
+                    data-value="11:00 AM">
+                    ☀️ 11:00 AM
+                </div>
+
+                <div
+                    class="option"
+                    data-type="time"
+                    data-value="2:00 PM">
+                    🌤️ 2:00 PM
+                </div>
+
+                <div
+                    class="option"
+                    data-type="time"
+                    data-value="5:00 PM">
+                    🌅 5:00 PM
+                </div>
+
+                <div
+                    class="option"
+                    data-type="time"
+                    data-value="7:00 PM">
+                    🌙 7:00 PM
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEND -->
+
+        <button
+            type="button"
+            class="send-btn"
+            id="sendButton"
+            onclick="sendDateDetails()">
+
+            💌 Send My Choices
+
+        </button>
+
+
+        <div
+            class="message success"
+            id="successMessage">
+
+            💖 Sent successfully! 🥰
+
+        </div>
+
+
+        <div
+            class="message error"
+            id="errorMessage">
+
+            😢 Something went wrong.
+            Please try again.
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PAGE 3
+    ====================================== -->
+
+    <div class="card hidden" id="finalPage">
+
+        <div class="final-heart">
+            💖
+        </div>
+
+        <h1>It's a Date! 🥰</h1>
+
+        <p>
+            I knew we'd make a great team. ❤️
+        </p>
+
+        <div class="summary">
+
+            <div>
+                📅 <strong>Date:</strong>
+                <span id="finalDate"></span>
+            </div>
+
+            <div>
+                📍 <strong>Place:</strong>
+                <span id="finalPlace"></span>
+            </div>
+
+            <div>
+                🍕 <strong>Food:</strong>
+                <span id="finalFood"></span>
+            </div>
+
+            <div>
+                🕐 <strong>Time:</strong>
+                <span id="finalTime"></span>
+            </div>
+
+        </div>
+
+        <p class="love-message">
+            Can't wait to see you. 💕✨
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =====================================
+       EMAILJS CONFIGURATION
+    ====================================== */
+
+    const EMAILJS_PUBLIC_KEY =
+        "5Ex9lG1sbSyqX5uUv";
+
+    const EMAILJS_SERVICE_ID =
+        "service_4m61jrg";
+
+    const EMAILJS_TEMPLATE_ID =
+        "template_rxymk0n";
+
+
+    /* Initialize EmailJS */
+
+    emailjs.init({
+        publicKey: EMAILJS_PUBLIC_KEY
+    });
+
+
+    /* =====================================
+       VARIABLES
+    ====================================== */
+
+    let selectedPlace = "";
+    let selectedFood = "";
+    let selectedTime = "";
+
+    let noAttempts = 0;
+
+
+    /* =====================================
+       NO BUTTON
+    ====================================== */
+
+    const noButton =
+        document.getElementById("noButton");
+
+
+    noButton.addEventListener(
+        "mouseenter",
+        moveNoButton
+    );
+
+
+    noButton.addEventListener(
+        "touchstart",
+        function(event) {
+
+            event.preventDefault();
+            moveNoButton();
+
+        },
+        { passive: false }
+    );
+
+
+    noButton.addEventListener(
+        "click",
+        function() {
+
+            noAttempts++;
+
+            if (noAttempts >= 3) {
+
+                noButton.innerHTML =
+                    "Okay... Yes? 😌";
+
+                noButton.style.background =
+                    "#ff4f87";
+
+                noButton.style.color =
+                    "white";
+
+                noButton.removeEventListener(
+                    "mouseenter",
+                    moveNoButton
+                );
+
+                noButton.onclick =
+                    sayYes;
+
+            } else {
+
+                moveNoButton();
+
+            }
+
+        }
+    );
+
+
+    function moveNoButton() {
+
+        const x =
+            Math.random() * 220 - 110;
+
+        const y =
+            Math.random() * 160 - 80;
+
+        noButton.style.transform =
+            `translate(${x}px, ${y}px)`;
+
+    }
+
+
+    /* =====================================
+       YES BUTTON
+    ====================================== */
+
+    function sayYes() {
+
+        createConfetti();
+
+        setTimeout(function() {
+
+            document
+                .getElementById("questionPage")
+                .classList.add("hidden");
+
+            document
+                .getElementById("planningPage")
+                .classList.remove("hidden");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }, 500);
+
+    }
+
+
+    /* =====================================
+       OPTION SELECTION
+    ====================================== */
+
+    document
+        .querySelectorAll(".option")
+        .forEach(function(option) {
+
+            option.addEventListener(
+                "click",
+                function() {
+
+                    const type =
+                        this.dataset.type;
+
+                    const value =
+                        this.dataset.value;
+
+
+                    /* Remove selection
+                       only from same category */
+
+                    document
+                        .querySelectorAll(
+                            `.option[data-type="${type}"]`
+                        )
+                        .forEach(function(item) {
+
+                            item.classList.remove(
+                                "selected"
+                            );
+
+                        });
+
+
+                    this.classList.add(
+                        "selected"
+                    );
+
+
+                    if (type === "place") {
+                        selectedPlace = value;
+                    }
+
+                    if (type === "food") {
+                        selectedFood = value;
+                    }
+
+                    if (type === "time") {
+                        selectedTime = value;
+                    }
+
+                }
+            );
+
+        });
+
+
+    /* =====================================
+       SEND DATE DETAILS
+    ====================================== */
+
+    function sendDateDetails() {
+
+        const dateInput =
+            document.getElementById("date");
+
+        const date =
+            dateInput.value;
+
+
+        /* Hide old messages */
+
+        document.getElementById(
+            "successMessage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "errorMessage"
+        ).style.display = "none";
+
+
+        /* Validate date */
+
+        if (!date) {
+
+            alert(
+                "Please choose a date 💕"
+            );
+
+            dateInput.focus();
+
+            return;
+
+        }
+
+
+        /* Validate place */
+
+        if (!selectedPlace) {
+
+            alert(
+                "Please choose a place 📍"
+            );
+
+            return;
+
+        }
+
+
+        /* Validate food */
+
+        if (!selectedFood) {
+
+            alert(
+                "Please choose something delicious 🍕"
+            );
+
+            return;
+
+        }
+
+
+        /* Validate time */
+
+        if (!selectedTime) {
+
+            alert(
+                "Please choose a time 🕐"
+            );
+
+            return;
+
+        }
+
+
+        /* Format date */
+
+        const formattedDate =
+            new Date(
+                date + "T00:00:00"
+            ).toLocaleDateString(
+                "en-US",
+                {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                }
+            );
+
+
+        /* Button */
+
+        const sendButton =
+            document.getElementById(
+                "sendButton"
+            );
+
+        sendButton.disabled = true;
+
+        sendButton.innerText =
+            "Sending... 💌";
+
+
+        /* =================================
+           DATA SENT TO EMAILJS
+
+           These names MUST match:
+
+           {{date}}
+           {{place}}
+           {{food}}
+           {{time}}
+        ================================= */
+
+        const templateParams = {
+
+            date: formattedDate,
+
+            place: selectedPlace,
+
+            food: selectedFood,
+
+            time: selectedTime
+
+        };
+
+
+        /* Send email */
+
+        emailjs
+            .send(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
+                templateParams
+            )
+
+            .then(function(response) {
+
+                console.log(
+                    "Email sent successfully:",
+                    response.status,
+                    response.text
+                );
+
+
+                document.getElementById(
+                    "successMessage"
+                ).style.display = "block";
+
+
+                createConfetti();
+
+
+                /* Update final page */
+
+                document.getElementById(
+                    "finalDate"
+                ).innerText =
+                    formattedDate;
+
+                document.getElementById(
+                    "finalPlace"
+                ).innerText =
+                    selectedPlace;
+
+                document.getElementById(
+                    "finalFood"
+                ).innerText =
+                    selectedFood;
+
+                document.getElementById(
+                    "finalTime"
+                ).innerText =
+                    selectedTime;
+
+
+                /* Show final page */
+
+                setTimeout(function() {
+
+                    document
+                        .getElementById(
+                            "planningPage"
+                        )
+                        .classList.add(
+                            "hidden"
+                        );
+
+                    document
+                        .getElementById(
+                            "finalPage"
+                        )
+                        .classList.remove(
+                            "hidden"
+                        );
+
+                    window.scrollTo({
+                        top: 0,
+                        behavior: "smooth"
+                    });
+
+                }, 1000);
+
+            })
+
+            .catch(function(error) {
+
+                console.error(
+                    "EmailJS error:",
+                    error
+                );
+
+
+                document.getElementById(
+                    "errorMessage"
+                ).style.display = "block";
+
+
+                sendButton.disabled =
+                    false;
+
+                sendButton.innerText =
+                    "💌 Send My Choices";
+
+            });
+
+    }
+
+
+    /* =====================================
+       FLOATING HEARTS
+    ====================================== */
+
+    function createHeart() {
+
+        const heart =
+            document.createElement("div");
+
+        heart.className =
+            "heart";
+
+
+        const heartList = [
+            "❤️",
+            "💕",
+            "💗",
+            "💖",
+            "💘",
+            "🌸"
+        ];
+
+
+        heart.innerText =
+            heartList[
+                Math.floor(
+                    Math.random() *
+                    heartList.length
+                )
+            ];
+
+
+        heart.style.left =
+            Math.random() * 100 + "vw";
+
+
+        heart.style.fontSize =
+            (15 + Math.random() * 20) +
+            "px";
+
+
+        heart.style.animationDuration =
+            (5 + Math.random() * 5) +
+            "s";
+
+
+        document.body.appendChild(
+            heart
+        );
+
+
+        setTimeout(function() {
+
+            heart.remove();
+
+        }, 10000);
+
+    }
+
+
+    setInterval(
+        createHeart,
+        700
+    );
+
+
+    /* =====================================
+       CONFETTI
+    ====================================== */
+
+    function createConfetti() {
+
+        const symbols = [
+            "❤️",
+            "💖",
+            "💕",
+            "✨",
+            "🌸"
+        ];
+
+
+        for (
+            let i = 0;
+            i < 70;
+            i++
+        ) {
+
+            const confetti =
+                document.createElement("div");
+
+
+            confetti.innerText =
+                symbols[
+                    Math.floor(
+                        Math.random() *
+                        symbols.length
+                    )
+                ];
+
+
+            confetti.style.position =
+                "fixed";
+
+            confetti.style.left =
+                Math.random() * 100 + "vw";
+
+            confetti.style.top =
+                "-30px";
+
+            confetti.style.fontSize =
+                (15 + Math.random() * 18) +
+                "px";
+
+            confetti.style.zIndex =
+                "9999";
+
+            confetti.style.pointerEvents =
+                "none";
+
+
+            document.body.appendChild(
+                confetti
+            );
+
+
+            const animation =
+                confetti.animate(
+
+                    [
+                        {
+                            transform:
+                                "translateY(0) rotate(0deg)",
+                            opacity: 1
+                        },
+
+                        {
+                            transform:
+                                `translateY(${window.innerHeight + 100}px)
+                                 rotate(${Math.random() * 720}deg)`,
+                            opacity: 0
+                        }
+                    ],
+
+                    {
+                        duration:
+                            2000 +
+                            Math.random() * 2000,
+
+                        easing:
+                            "cubic-bezier(.2,.8,.3,1)"
+                    }
+
+                );
+
+
+            animation.onfinish =
+                function() {
+
+                    confetti.remove();
+
+                };
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
